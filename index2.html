@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2025 苗栗親子一日遊｜智慧導航版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f0f2f5;
+            scroll-behavior: smooth;
+        }
+        .section-header {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 2.5rem;
+            padding-bottom: 0.5rem;
+        }
+        .section-header::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background-color: currentColor;
+            border-radius: 2px;
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .img-box {
+            height: 220px;
+            background-color: #e5e7eb;
+            overflow: hidden;
+            position: relative;
+        }
+        .img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s ease;
+        }
+        .card-hover:hover .img-box img {
+            transform: scale(1.08);
+        }
+        /* 按鈕樣式優化 */
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            transition: all 0.2s;
+            text-decoration: none;
+            gap: 6px;
+        }
+        .btn-action:hover {
+            filter: brightness(0.95);
+            transform: translateY(-1px);
+        }
+        .loading-shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+    <script>
+        // 1. 圖片來源：使用 Bing 搜尋直連 (解決 AI 圖片不準問題)
+        const getImage = (keyword) => {
+            const query = encodeURIComponent(keyword + ' 苗栗 真實照片');
+            // c=7: 智慧裁切, w=600: 優化頻寬
+            return `https://tse1.mm.bing.net/th?q=${query}&w=600&c=7&rs=1`;
+        };
+
+        // 2. 備援圖片
+        const getFallback = (id) => `https://picsum.photos/seed/${id}/600/400`;
+
+        // 3. 智慧連結生成器
+        const getLinks = (name, loc) => {
+            const encodedName = encodeURIComponent(name + ' ' + loc);
+            const encodedBlog = encodeURIComponent(name + ' 評價 必吃 必玩'); // 增加關鍵字確保搜到部落格
+            
+            return {
+                realPhoto: `https://www.google.com/search?tbm=isch&q=${encodedName}`,
+                blogger: `https://www.google.com/search?q=${encodedBlog}`,
+                map: `https://www.google.com/maps/search/?api=1&query=${encodedName}`
+            };
+        };
+    </script>
+</head>
+<body class="text-gray-700">
+
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur shadow-sm border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between h-16 items-center">
+                <span class="font-bold text-2xl text-slate-800">👨‍👩‍👧‍👦 苗栗親子遊</span>
+                <div class="flex space-x-2 md:space-x-6 text-sm md:text-base font-bold">
+                    <a href="#attractions" class="text-indigo-600 hover:bg-indigo-50 px-3 py-2 rounded-lg transition">🎡 景點</a>
+                    <a href="#restaurants" class="text-emerald-600 hover:bg-emerald-50 px-3 py-2 rounded-lg transition">🍴 餐廳</a>
+                    <a href="#snacks" class="text-orange-600 hover:bg-orange-50 px-3 py-2 rounded-lg transition">🍡 小吃</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-slate-800 text-white py-16">
+        <div class="max-w-5xl mx-auto px-4 text-center">
+            <h1 class="text-3xl md:text-5xl font-bold mb-6">2025 苗栗親子一日遊攻略</h1>
+            <p class="text-slate-300 text-lg mb-8">結合即時影像與智慧導航，讓您的行程零失誤</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left bg-slate-700 p-6 rounded-xl border border-slate-600">
+                <div class="flex items-center space-x-3">
+                    <span class="text-2xl">📷</span>
+                    <div>
+                        <div class="font-bold text-white">真實照片驗證</div>
+                        <div class="text-xs text-slate-400">連結 Google 圖片庫，絕無照騙</div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <span class="text-2xl">🔍</span>
+                    <div>
+                        <div class="font-bold text-white">網紅部落客</div>
+                        <div class="text-xs text-slate-400">一鍵搜尋最新食記與攻略</div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <span class="text-2xl">📍</span>
+                    <div>
+                        <div class="font-bold text-white">地圖導航</div>
+                        <div class="text-xs text-slate-400">直接喚醒 Google Map App</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-12 space-y-24">
+
+        <section id="attractions">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-indigo-700 section-header">🎡 15 個必玩親子景點</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <script>
+                    const attractions = [
+                        { id: '01', name: '灣麗親子公園', loc: '苑裡', tag: '戶外', desc: '苗栗最受好評的免費公園！農舍煙囪主題超長溜滑梯。' },
+                        { id: '02', name: '舊山線鐵道自行車', loc: '三義', tag: '預約', desc: '全台唯一鐵道自行車，C路線風景最美可看龍騰斷橋。' },
+                        { id: '03', name: '飛牛牧場', loc: '通霄', tag: '農場', desc: '經典不敗！草皮廣闊可野餐，擠牛奶、餵小羊體驗完整。' },
+                        { id: '04', name: '獅山多功能運動公園', loc: '竹南', tag: '戶外', desc: '火炎山造型溜滑梯，夏季有大型戲水區。' },
+                        { id: '05', name: '莫內秘密花園', loc: '銅鑼', tag: '拍照', desc: '專為拍照設計，日式街道與歐風城堡，怎麼拍都好看。' },
+                        { id: '06', name: '尚順育樂世界', loc: '頭份', tag: '雨備', desc: '全室內樂園，攀岩、繩索館、旋轉木馬，下雨也不怕。' },
+                        { id: '07', name: '蘇維拉莊園', loc: '南庄', tag: '景觀', desc: '擁有全台最長森林溜滑梯與夢幻樹屋，還有巨大恐龍。' },
+                        { id: '08', name: '大補內彈珠汽水工廠', loc: '銅鑼', tag: 'DIY', desc: '懷舊主題，DIY 彈珠汽水喝到飽，導覽解說生動。' },
+                        { id: '09', name: '貓裏喵親子公園', loc: '苗栗市', tag: '戶外', desc: '八爪章魚溜滑梯是地標，適合幼齡兒童。' },
+                        { id: '10', name: '四方鮮乳牧場', loc: '竹南', tag: '農場', desc: '滑草場非常刺激，也有餵小牛體驗，小而美的牧場。' },
+                        { id: '11', name: '花露農場', loc: '卓蘭', tag: '賞花', desc: '精油主題，繡球花季時非常美，有小火車可搭乘。' },
+                        { id: '12', name: '通霄海盜船公園', loc: '通霄', tag: '秘境', desc: '巨型海盜船遊具，人潮通常比灣麗少，玩得更盡興。' },
+                        { id: '13', name: '巧克力雲莊', loc: '大湖', tag: 'DIY', desc: '認識可可與巧克力 DIY，戶外有大草皮與魚池。' },
+                        { id: '14', name: '臺灣客家文化館', loc: '銅鑼', tag: '室內', desc: '建築壯觀，有兒童館與VR體驗，免費又有冷氣。' },
+                        { id: '15', name: '臺鹽通霄觀光園區', loc: '通霄', tag: '免費', desc: '免門票！可泡海洋溫泉腳，有鹽山可拍照。' }
+                    ];
+
+                    attractions.forEach(item => {
+                        const links = getLinks(item.name, item.loc);
+                        document.write(`
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-100 card-hover flex flex-col h-full overflow-hidden">
+                                <div class="img-box loading-shimmer">
+                                    <img src="${getImage(item.name)}" loading="lazy" 
+                                         onload="this.parentElement.classList.remove('loading-shimmer')"
+                                         onerror="this.src='${getFallback(item.id)}';">
+                                    <div class="absolute top-2 left-2 bg-indigo-600 text-white text-xs font-bold px-2 py-1 rounded shadow">
+                                        ${item.loc}
+                                    </div>
+                                </div>
+                                <div class="p-5 flex-1 flex flex-col">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h3 class="text-xl font-bold text-gray-800">${item.id}. ${item.name}</h3>
+                                        <span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">#${item.tag}</span>
+                                    </div>
+                                    <p class="text-gray-600 mb-6 text-sm flex-1 leading-relaxed">${item.desc}</p>
+                                    
+                                    <div class="space-y-2 mt-auto">
+                                        <a href="${links.realPhoto}" target="_blank" class="btn-action w-full bg-slate-100 text-slate-700 hover:bg-slate-200">
+                                            📷 查看真實照片
+                                        </a>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <a href="${links.blogger}" target="_blank" class="btn-action bg-indigo-50 text-indigo-600 hover:bg-indigo-100 border border-indigo-100">
+                                                🔍 網紅介紹
+                                            </a>
+                                            <a href="${links.map}" target="_blank" class="btn-action bg-indigo-600 text-white hover:bg-indigo-700 shadow-md">
+                                                📍 地圖導航
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `);
+                    });
+                </script>
+            </div>
+        </section>
+
+        <section id="restaurants">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-emerald-700 section-header">🍴 15 間必吃親子餐廳</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <script>
+                    const restaurants = [
+                        { id: '01', name: 'Hello Kitty 蘋果村', loc: '頭份', desc: '三麗鷗官方授權，超大球池與遊樂區，餐點可愛。' },
+                        { id: '02', name: '雲朵森林', loc: '頭份', desc: '泳池改建為夢幻球池，網美風裝潢，媽媽拍照小孩玩耍。' },
+                        { id: '03', name: '綠池庭園餐廳', loc: '造橋', desc: '戶外有草皮，不時有火車經過，餐點水準高。' },
+                        { id: '04', name: '儷池咖啡屋', loc: '頭份', desc: '老字號親子友善，庭園有沙坑、溜滑梯與餵魚池。' },
+                        { id: '05', name: '天空之城', loc: '大湖', desc: '宮崎駿風古堡，視野極佳，需購票入園。' },
+                        { id: '06', name: '卓也小屋', loc: '三義', desc: '農村懷舊感，邊吃飯邊看鴨子游泳，精緻蔬食。' },
+                        { id: '07', name: '新月梧桐', loc: '三義', desc: '環境優美寬敞，融合西式的客家料理。' },
+                        { id: '08', name: '青松自在', loc: '三義', desc: '龍騰斷橋旁透明玻璃屋，戶外有小沙坑。' },
+                        { id: '09', name: 'Mumu 悠然時光', loc: '公館', desc: '獨棟白色建築，空間大，對兒童非常友善。' },
+                        { id: '10', name: '鹿角 Café', loc: '三義', desc: '公車改裝成座位區，還有戶外露營風座位。' },
+                        { id: '11', name: '棗莊古藝庭園膳坊', loc: '公館', desc: '超熱門！旁邊有可愛動物區可免費餵兔子。' },
+                        { id: '12', name: '漫步雲端森林廚房', loc: '三義', desc: '紅色古堡造型，戶外草地大，有半自助沙拉吧。' },
+                        { id: '13', name: '田媽媽巧軒餐館', loc: '公館', desc: '經濟實惠，招牌紅棗香腸，在地人口味。' },
+                        { id: '14', name: '福美樂 Formula', loc: '頭份', desc: 'F1 賽車送餐，位於尚順內，小孩會很興奮。' },
+                        { id: '15', name: '蒙諾義式餐廳', loc: '苑裡', desc: '位於高爾夫球場內，大草皮景觀無敵。' }
+                    ];
+
+                    restaurants.forEach(item => {
+                        const links = getLinks(item.name, item.loc);
+                        document.write(`
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-100 card-hover flex flex-col h-full overflow-hidden">
+                                <div class="img-box loading-shimmer">
+                                    <img src="${getImage(item.name)}" loading="lazy" 
+                                         onload="this.parentElement.classList.remove('loading-shimmer')"
+                                         onerror="this.src='${getFallback(item.id)}';">
+                                    <div class="absolute top-2 left-2 bg-emerald-600 text-white text-xs font-bold px-2 py-1 rounded shadow">
+                                        ${item.loc}
+                                    </div>
+                                </div>
+                                <div class="p-5 flex-1 flex flex-col">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h3 class="text-xl font-bold text-gray-800">${item.id}. ${item.name}</h3>
+                                    </div>
+                                    <p class="text-gray-600 mb-6 text-sm flex-1 leading-relaxed">${item.desc}</p>
+                                    
+                                    <div class="space-y-2 mt-auto">
+                                        <a href="${links.realPhoto}" target="_blank" class="btn-action w-full bg-slate-100 text-slate-700 hover:bg-slate-200">
+                                            📷 查看真實菜色
+                                        </a>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <a href="${links.blogger}" target="_blank" class="btn-action bg-emerald-50 text-emerald-600 hover:bg-emerald-100 border border-emerald-100">
+                                                🔍 必點推薦
+                                            </a>
+                                            <a href="${links.map}" target="_blank" class="btn-action bg-emerald-600 text-white hover:bg-emerald-700 shadow-md">
+                                                📍 導航
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `);
+                    });
+                </script>
+            </div>
+        </section>
+
+        <section id="snacks">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-orange-600 section-header">🍡 15 樣在地小吃</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <script>
+                    const snacks = [
+                        { id: '01', name: '江技舊記專業餛飩', loc: '苗栗市', desc: '標配「一套」（餛飩湯+肉圓），餛飩大顆紮實。' },
+                        { id: '02', name: '阿蘭姐小吃店', loc: '苗栗市', desc: '獨有早餐風味！水晶餃口感Q彈，醬料是靈魂。' },
+                        { id: '03', name: '一口香餡餅', loc: '苗栗市', desc: '現煎餡餅皮薄湯汁多，小心燙口！' },
+                        { id: '04', name: '北苗市場阿婆粉圓', loc: '苗栗市', desc: '傳統古早味，價格親民的消暑聖品。' },
+                        { id: '05', name: '通霄王煎包', loc: '通霄', desc: '像棒球一樣大的煎包，皮酥餡多（必點韭菜）。' },
+                        { id: '06', name: '苑裡煎餃 (掀冊店)', loc: '苑裡', desc: '煎餃皮超級酥脆，咬下去會有卡滋聲。' },
+                        { id: '07', name: '垂坤食品', loc: '苑裡', desc: '必買伴手禮！餅乾零食像大賣場一樣好買。' },
+                        { id: '08', name: '金榜麵館', loc: '三義', desc: '份量巨大的客家粄條與豬頭肉，CP值極高。' },
+                        { id: '09', name: '雙峰草堂', loc: '銅鑼', desc: '日式銅鑼燒專賣，現場製作紅豆餡綿密。' },
+                        { id: '10', name: '祥賀芒果冰', loc: '竹南', desc: '芒果堆得像山一樣，夏季必訪。' },
+                        { id: '11', name: '瑞盛客家米食', loc: '頭份', desc: '燒麻糬與包餡麻糬，口感軟糯不黏牙。' },
+                        { id: '12', name: '初來甜點', loc: '通霄', desc: '拱天宮旁文青店，戚風蛋糕與瑪德蓮評價高。' },
+                        { id: '13', name: 'Fun幸福天然手作仙草', loc: '頭份', desc: '熔岩仙草珍珠鮮奶，杯裝方便帶著走。' },
+                        { id: '14', name: '植感咖啡', loc: '苗栗市', desc: '千層蛋糕是招牌，口味多變，環境有質感。' },
+                        { id: '15', name: '斗煥坪水餃館', loc: '頭份', desc: '必點是「蔥油餅」和「雜不囉嗦」（炒滷味）。' }
+                    ];
+
+                    snacks.forEach(item => {
+                        const links = getLinks(item.name, item.loc);
+                        document.write(`
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-100 card-hover flex flex-col h-full overflow-hidden">
+                                <div class="img-box loading-shimmer">
+                                    <img src="${getImage(item.name)}" loading="lazy" 
+                                         onload="this.parentElement.classList.remove('loading-shimmer')"
+                                         onerror="this.src='${getFallback(item.id)}';">
+                                    <div class="absolute top-2 left-2 bg-orange-500 text-white text-xs font-bold px-2 py-1 rounded shadow">
+                                        ${item.loc}
+                                    </div>
+                                </div>
+                                <div class="p-5 flex-1 flex flex-col">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h3 class="text-xl font-bold text-gray-800">${item.id}. ${item.name}</h3>
+                                    </div>
+                                    <p class="text-gray-600 mb-6 text-sm flex-1 leading-relaxed">${item.desc}</p>
+                                    
+                                    <div class="space-y-2 mt-auto">
+                                        <a href="${links.realPhoto}" target="_blank" class="btn-action w-full bg-slate-100 text-slate-700 hover:bg-slate-200">
+                                            📷 查看真實照片
+                                        </a>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <a href="${links.blogger}" target="_blank" class="btn-action bg-orange-50 text-orange-600 hover:bg-orange-100 border border-orange-100">
+                                                🔍 網友食記
+                                            </a>
+                                            <a href="${links.map}" target="_blank" class="btn-action bg-orange-500 text-white hover:bg-orange-600 shadow-md">
+                                                📍 導航
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `);
+                    });
+                </script>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-800 text-white py-12 border-t-4 border-indigo-500">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h2 class="text-2xl font-bold mb-4">🚗 祝您旅途愉快！</h2>
+            <p class="text-slate-400 text-sm">Created for 2025 Family Trip</p>
+        </div>
+    </footer>
+
+</body>
+</html>
